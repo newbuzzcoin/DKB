@@ -1,0 +1,422 @@
+{
+  "users": [
+    {
+      "id": "u-1",
+      "user_id": "TENZO-1007",
+      "full_name": "High Roller 777",
+      "username": "HighRoller777",
+      "email": "highroller777@tenzobet.com",
+      "phone": "+91 9988776655",
+      "avatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=150",
+      "security_id": "SEC-8820",
+      "balance": 133848,
+      "bonus_balance": 1700,
+      "referral_code": "TENZO_ROYAL_77",
+      "referred_by": "Rudra_KingPin",
+      "vip_level": "Silver",
+      "status": "Active",
+      "kyc_status": "Verified",
+      "created_at": "2026-06-15T12:00:00Z",
+      "balance_version": 71
+    },
+    {
+      "id": "u-2",
+      "user_id": "TENZO-1012",
+      "full_name": "Rudra Dev",
+      "username": "Rudra_KingPin",
+      "email": "rudra.dev@gmail.com",
+      "phone": "+91 9876543210",
+      "avatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=150",
+      "security_id": "SEC-4122",
+      "balance": 450000,
+      "bonus_balance": 8500,
+      "referral_code": "RUDRA_KING",
+      "referred_by": null,
+      "vip_level": "Gold",
+      "status": "Active",
+      "kyc_status": "Verified",
+      "created_at": "2026-06-01T08:30:00Z"
+    },
+    {
+      "id": "u-3",
+      "user_id": "TENZO-1025",
+      "full_name": "Ananya Sharma",
+      "username": "Ananya_Boss",
+      "email": "ananya.sharma@yahoo.com",
+      "phone": "+91 9123456789",
+      "avatar": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=150",
+      "security_id": "SEC-9190",
+      "balance": 95000,
+      "bonus_balance": 500,
+      "referral_code": "ANANYA_BOSS",
+      "referred_by": "HighRoller777",
+      "vip_level": "Platinum",
+      "status": "Frozen",
+      "kyc_status": "Pending",
+      "created_at": "2026-06-10T14:15:00Z"
+    },
+    {
+      "id": "u-4",
+      "user_id": "TENZO-1044",
+      "full_name": "Pawan Kumar",
+      "username": "Lucky_Vihaan",
+      "email": "pawan.vihaan@outlook.com",
+      "phone": "+91 8877665544",
+      "avatar": "https://images.unsplash.com/photo-1489980508314-941910ded1f4?auto=format&fit=crop&q=80&w=150",
+      "security_id": "SEC-2234",
+      "balance": 32000,
+      "bonus_balance": 2500,
+      "referral_code": "LUCKY_VIHAAN",
+      "referred_by": "Rudra_KingPin",
+      "vip_level": "Bronze",
+      "status": "Active",
+      "kyc_status": "Verified",
+      "created_at": "2026-06-18T10:05:00Z"
+    },
+    {
+      "id": "u-5",
+      "user_id": "TENZO-1090",
+      "full_name": "Rahul Punter",
+      "username": "ProPunter_Rahul",
+      "email": "rahulpunter@gmail.com",
+      "phone": "+91 7766554433",
+      "avatar": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=150",
+      "security_id": "SEC-3011",
+      "balance": 1500,
+      "bonus_balance": 0,
+      "referral_code": "RAHUL_WIN",
+      "referred_by": null,
+      "vip_level": "Bronze",
+      "status": "Banned",
+      "kyc_status": "Rejected",
+      "created_at": "2026-06-20T17:40:00Z"
+    }
+  ],
+  "deposits": [
+    {
+      "deposit_id": "DEP-401",
+      "user_id": "TENZO-1007",
+      "amount": 50000,
+      "payment_method": "UPI",
+      "utr_number": "310492817293",
+      "screenshot": "https://images.unsplash.com/photo-1563013544-824ae1d704d3?auto=format&fit=crop&w=150&q=80",
+      "status": "APPROVED",
+      "created_at": "2026-06-22T11:45:00Z"
+    },
+    {
+      "deposit_id": "DEP-402",
+      "user_id": "TENZO-1012",
+      "amount": 150000,
+      "payment_method": "IMPS",
+      "utr_number": "329481902811",
+      "screenshot": "",
+      "status": "APPROVED",
+      "created_at": "2026-06-21T09:30:00Z"
+    },
+    {
+      "deposit_id": "DEP-403",
+      "user_id": "TENZO-1025",
+      "amount": 25000,
+      "payment_method": "UPI",
+      "utr_number": "304918274619",
+      "screenshot": "https://images.unsplash.com/photo-1563013544-824ae1d704d3?auto=format&fit=crop&w=150&q=80",
+      "status": "PENDING",
+      "created_at": "2026-06-22T23:10:00Z"
+    },
+    {
+      "deposit_id": "DEP-404",
+      "user_id": "TENZO-1044",
+      "amount": 10000,
+      "payment_method": "USDT",
+      "utr_number": "0x5f9a72b11e2f831f280c4391e84d43a75e2fcfde",
+      "screenshot": "",
+      "status": "PENDING",
+      "created_at": "2026-06-23T00:05:00Z"
+    }
+  ],
+  "withdrawals": [
+    {
+      "withdrawal_id": "WTH-201",
+      "user_id": "TENZO-1007",
+      "amount": 30000,
+      "bank_name": "State Bank of India",
+      "account_number": "30048192801",
+      "ifsc_code": "SBIN0001824",
+      "upi_id": "highroller777@okaxis",
+      "status": "APPROVED",
+      "remarks": "Instant IMPS release code normal",
+      "created_at": "2026-06-22T14:10:00Z"
+    },
+    {
+      "withdrawal_id": "WTH-202",
+      "user_id": "TENZO-1012",
+      "amount": 75000,
+      "bank_name": "HDFC Bank",
+      "account_number": "5010048192811",
+      "ifsc_code": "HDFC0000104",
+      "upi_id": "rudradev@okhdfc",
+      "status": "PENDING",
+      "remarks": "",
+      "created_at": "2026-06-22T22:45:00Z"
+    },
+    {
+      "withdrawal_id": "WTH-203",
+      "user_id": "TENZO-1025",
+      "amount": 50000,
+      "bank_name": "ICICI Bank",
+      "account_number": "000412859182",
+      "ifsc_code": "ICIC0000004",
+      "upi_id": "ananyasharma@okicici",
+      "status": "HELD",
+      "remarks": "KYC compliance audit verification pending security flag",
+      "created_at": "2026-06-22T19:30:00Z"
+    }
+  ],
+  "referrals": [
+    {
+      "referral_id": "REF-501",
+      "referrer_user_id": "TENZO-1012",
+      "referred_user_id": "TENZO-1007",
+      "commission": 1500,
+      "status": "CREDITED",
+      "created_at": "2026-06-15T12:00:00Z"
+    },
+    {
+      "referral_id": "REF-502",
+      "referrer_user_id": "TENZO-1007",
+      "referred_user_id": "TENZO-1025",
+      "commission": 350,
+      "status": "CREDITED",
+      "created_at": "2026-06-10T14:15:00Z"
+    },
+    {
+      "referral_id": "REF-503",
+      "referrer_user_id": "TENZO-1012",
+      "referred_user_id": "TENZO-1044",
+      "commission": 750,
+      "status": "CREDITED",
+      "created_at": "2026-06-18T10:05:00Z"
+    }
+  ],
+  "vip_levels_config": [
+    {
+      "level": "Bronze",
+      "req_deposit": 0,
+      "req_turnover": 0,
+      "reward_percentage": 0.5,
+      "max_daily_withdraw": 50000
+    },
+    {
+      "level": "Silver",
+      "req_deposit": 50000,
+      "req_turnover": 250000,
+      "reward_percentage": 1,
+      "max_daily_withdraw": 150000
+    },
+    {
+      "level": "Gold",
+      "req_deposit": 200000,
+      "req_turnover": 1000000,
+      "reward_percentage": 1.5,
+      "max_daily_withdraw": 500000
+    },
+    {
+      "level": "Platinum",
+      "req_deposit": 1000000,
+      "req_turnover": 5000000,
+      "reward_percentage": 2,
+      "max_daily_withdraw": 2000000
+    },
+    {
+      "level": "Diamond",
+      "req_deposit": 5000000,
+      "req_turnover": 30000000,
+      "reward_percentage": 3,
+      "max_daily_withdraw": 10000000
+    }
+  ],
+  "games": [
+    {
+      "id": "aviator",
+      "name": "Aviator",
+      "category": "aviator",
+      "image": "/uploads/asset_game_aviator_1782397929313.png",
+      "enabled": true,
+      "rtp": 98.7,
+      "house_edge": 1.3,
+      "live_players": 4820,
+      "odds_multiplier": 1.5
+    },
+    {
+      "id": "chicken-road",
+      "name": "Chicken Road",
+      "category": "slots",
+      "image": "https://images.unsplash.com/photo-1566241477600-ac026ad43874?auto=format&fit=crop&q=80&w=400",
+      "enabled": true,
+      "rtp": 97.5,
+      "house_edge": 2.5,
+      "live_players": 3240,
+      "odds_multiplier": 2
+    },
+    {
+      "id": "roulette",
+      "name": "Neon Roulette",
+      "category": "roulette",
+      "image": "https://images.unsplash.com/photo-1511193311914-0346f16efe90?auto=format&fit=crop&q=80&w=400",
+      "enabled": true,
+      "rtp": 98.2,
+      "house_edge": 1.8,
+      "live_players": 1950,
+      "odds_multiplier": 1.8
+    },
+    {
+      "id": "mines",
+      "name": "Mines Outpost",
+      "category": "casino",
+      "image": "https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&q=80&w=400",
+      "enabled": true,
+      "rtp": 96.8,
+      "house_edge": 3.2,
+      "live_players": 2810,
+      "odds_multiplier": 1.3
+    },
+    {
+      "id": "plinko",
+      "name": "Plinko Strike",
+      "category": "slots",
+      "image": "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&q=80&w=400",
+      "enabled": true,
+      "rtp": 99.1,
+      "house_edge": 0.9,
+      "live_players": 5400,
+      "odds_multiplier": 2.2
+    },
+    {
+      "id": "fortune-wheel",
+      "name": "Fortune Wheel 3D",
+      "category": "slots",
+      "image": "https://images.unsplash.com/photo-1518895949257-7621c3c786d7?auto=format&fit=crop&q=80&w=400",
+      "enabled": true,
+      "rtp": 97.9,
+      "house_edge": 2.1,
+      "live_players": 4120,
+      "odds_multiplier": 1.7
+    }
+  ],
+  "notifications": [
+    {
+      "id": "notif-101",
+      "type": "announcement",
+      "title": "IPL 2026 Season Kickoff Bonus",
+      "message": "Get a 200% match credit bonus up to ₹50,000 on your next deposit. Limited time only!",
+      "target": "all",
+      "created_at": "2026-06-22T10:00:00Z"
+    },
+    {
+      "id": "notif-102",
+      "type": "maintenance",
+      "title": "Scheduled Gateway Maintenance",
+      "message": "UPI Bank server consolidation on June 24 at 03:00 - 05:00 IST. Deposits may lag.",
+      "target": "general",
+      "created_at": "2026-06-21T18:00:00Z"
+    }
+  ],
+  "audit_logs": [
+    {
+      "id": "log-597324",
+      "action": "Uploaded custom asset (hero): /uploads/asset_hero_1782400596527.png ",
+      "admin_user": "Super Admin",
+      "ip_address": "127.0.0.1",
+      "device_info": "node",
+      "timestamp": "2026-06-25T15:16:37.324Z"
+    },
+    {
+      "id": "log-404542",
+      "action": "Admin Login Granted [Super Admin]",
+      "admin_user": "super_admin",
+      "ip_address": "2409:40e6:3a:bbca:8000::, 169.254.169.126",
+      "device_info": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Mobile Safari/537.36",
+      "timestamp": "2026-06-25T15:13:24.542Z"
+    },
+    {
+      "id": "log-733843",
+      "action": "Admin Login Granted [Super Admin]",
+      "admin_user": "super_admin",
+      "ip_address": "2409:40e6:3a:bbca:8000::, 169.254.169.126",
+      "device_info": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Mobile Safari/537.36",
+      "timestamp": "2026-06-25T15:02:13.843Z"
+    },
+    {
+      "id": "log-933353",
+      "action": "Uploaded custom asset (game_icon): /uploads/asset_game_aviator_1782397929313.png for game aviator",
+      "admin_user": "super_admin",
+      "ip_address": "2409:40e6:39:b2ae:8000::, 169.254.169.126",
+      "device_info": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Mobile Safari/537.36",
+      "timestamp": "2026-06-25T14:32:13.353Z"
+    },
+    {
+      "id": "log-493145",
+      "action": "Uploaded custom asset (game_icon): /uploads/asset_game_aviator_1782397489561.png for game aviator",
+      "admin_user": "super_admin",
+      "ip_address": "2409:40e6:39:b2ae:8000::, 169.254.169.126",
+      "device_info": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Mobile Safari/537.36",
+      "timestamp": "2026-06-25T14:24:53.145Z"
+    },
+    {
+      "id": "log-433437",
+      "action": "Uploaded custom asset (game_icon): /uploads/asset_game_aviator_1782397429403.png for game aviator",
+      "admin_user": "super_admin",
+      "ip_address": "2409:40e6:39:b2ae:8000::, 169.254.169.126",
+      "device_info": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Mobile Safari/537.36",
+      "timestamp": "2026-06-25T14:23:53.437Z"
+    },
+    {
+      "id": "log-472362",
+      "action": "Uploaded custom asset (game_icon): /uploads/asset_game_aviator_1782396472360.png for game aviator",
+      "admin_user": "super_admin",
+      "ip_address": "2409:40e6:39:b2ae:8000::, 169.254.169.126",
+      "device_info": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Mobile Safari/537.36",
+      "timestamp": "2026-06-25T14:07:52.362Z"
+    },
+    {
+      "id": "log-411488",
+      "action": "Admin Login Granted [Super Admin]",
+      "admin_user": "super_admin",
+      "ip_address": "2409:40e6:39:b2ae:8000::, 169.254.169.126",
+      "device_info": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Mobile Safari/537.36",
+      "timestamp": "2026-06-25T14:06:51.488Z"
+    },
+    {
+      "id": "log-012040",
+      "action": "Admin Login Granted [Super Admin]",
+      "admin_user": "super_admin",
+      "ip_address": "2409:40e6:39:b2ae:8000::, 169.254.169.126",
+      "device_info": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Mobile Safari/537.36",
+      "timestamp": "2026-06-25T13:26:52.040Z"
+    },
+    {
+      "id": "log-647137",
+      "action": "Admin Login Granted [Super Admin]",
+      "admin_user": "super_admin",
+      "ip_address": "2409:40e6:39:b2ae:8000::, 169.254.169.126",
+      "device_info": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Mobile Safari/537.36",
+      "timestamp": "2026-06-25T13:20:47.137Z"
+    },
+    {
+      "id": "log-701",
+      "action": "Admin Login Successful",
+      "admin_user": "super_admin",
+      "ip_address": "103.114.22.45",
+      "device_info": "Chrome 125, macOS Sonoma",
+      "timestamp": "2026-06-23T00:10:00Z"
+    }
+  ],
+  "global_settings": {
+    "referral_commission_percentage": 10,
+    "automatic_deposit_approval": false,
+    "hero_poster_url": "/uploads/asset_hero_1782400596527.png",
+    "hero_heading": "🔥 Tenzo VIP Mega Booster",
+    "hero_subheading": "Earn 200% match bonus on your next UPI deposit today!",
+    "hero_cta_type": "deposit"
+  }
+}

@@ -1,0 +1,26 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Default-deny safety net as the master catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Hardened rules for website_images collection
+    match /website_images/{filename} {
+      // Allow public read access so the server/client can retrieve the images
+      allow read: if true;
+
+      // Allow write access with strict schema validation
+      allow create, update: if filename is string
+        && filename.size() <= 256
+        && request.resource.data.filename == filename
+        && request.resource.data.base64Image is string
+        && request.resource.data.base64Image.size() <= 35000000 // Up to ~25MB limit
+        && request.resource.data.assetType is string
+        && request.resource.data.assetType.size() <= 50;
+
+      allow delete: if false;
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "Tenzo Bet",
+  "description": "A premium, mobile-first Asian Game Hall and Neo Casino Lobby application.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

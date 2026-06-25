@@ -1,0 +1,23 @@
+{
+  "entities": {
+    "WebsiteImage": {
+      "title": "WebsiteImage",
+      "description": "An image uploaded to the website, stored as base64 for persistent caching across client devices.",
+      "type": "object",
+      "properties": {
+        "filename": { "type": "string", "description": "The unique image file name" },
+        "base64Image": { "type": "string", "description": "The base64 encoded data URI of the image" },
+        "assetType": { "type": "string", "description": "The type of asset, e.g. hero, game, avatar" },
+        "gameId": { "type": "string", "description": "Optional associated game ID" },
+        "uploadedAt": { "type": "string", "format": "date-time", "description": "Timestamp of upload" }
+      },
+      "required": ["filename", "base64Image", "assetType"]
+    }
+  },
+  "firestore": {
+    "website_images/{filename}": {
+      "schema": "WebsiteImage",
+      "description": "Collection of uploaded images for persistent website display"
+    }
+  }
+}
