@@ -37,8 +37,9 @@ export default function LobbyTab({
 }: LobbyTabProps) {
   // State for persistent customizable Hero image banner
   const [heroImage, setHeroImage] = useState<string>(() => {
-    return globalSettings?.hero_poster_url || localStorage.getItem('tenzo_bet_hero_image') || 'https://images.unsplash.com/photo-1518133680790-3985e566f212?q=80&w=600&auto=format&fit=crop';
+    return globalSettings?.hero_poster_url || localStorage.getItem('tenzo_bet_hero_image') || '';
   });
+  const [pendingHeroImage, setPendingHeroImage] = useState<string | null>(null);
 
   useEffect(() => {
     if (globalSettings?.hero_poster_url) {
@@ -46,17 +47,89 @@ export default function LobbyTab({
     }
   }, [globalSettings?.hero_poster_url]);
 
+  const compressImage = (base64Str: string): Promise<string> => {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.src = base64Str;
+      img.onload = () => {
+        try {
+          let maxDim = 800;
+          let quality = 0.5;
+          const canvas = document.createElement("canvas");
+          
+          const resize = (dim: number) => {
+            let w = img.width;
+            let h = img.height;
+            if (w > dim || h > dim) {
+              if (w > h) {
+                h = Math.round((h * dim) / w);
+                w = dim;
+              } else {
+                w = Math.round((w * dim) / h);
+                h = dim;
+              }
+            }
+            return { w, h };
+          };
+
+          let { w, h } = resize(maxDim);
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          if (!ctx) {
+            resolve(base64Str);
+            return;
+          }
+          ctx.drawImage(img, 0, 0, w, h);
+          let compressed = canvas.toDataURL("image/jpeg", quality);
+
+          let attempts = 0;
+          while (compressed.length > 200000 && attempts < 4) {
+            attempts++;
+            maxDim = Math.round(maxDim * 0.75);
+            quality = Math.max(0.3, quality - 0.1);
+            const { w: nextW, h: nextH } = resize(maxDim);
+            canvas.width = nextW;
+            canvas.height = nextH;
+            ctx.clearRect(0, 0, nextW, nextH);
+            ctx.drawImage(img, 0, 0, nextW, nextH);
+            compressed = canvas.toDataURL("image/jpeg", quality);
+          }
+
+          resolve(compressed);
+        } catch (e) {
+          resolve(base64Str);
+        }
+      };
+      img.onerror = () => {
+        resolve(base64Str);
+      };
+    });
+  };
+
   const handleImageUpload = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
       const reader = new FileReader();
-      reader.onloadend = () => {
-        const base64String = reader.result as string;
-        setHeroImage(base64String);
-        localStorage.setItem('tenzo_bet_hero_image', base64String);
+      reader.onloadend = async () => {
+        const rawBase64 = reader.result as string;
+        const compressed = await compressImage(rawBase64);
+        setPendingHeroImage(compressed);
       };
       reader.readAsDataURL(file);
     }
+  };
+
+  const handleConfirmHeroImage = () => {
+    if (pendingHeroImage) {
+      setHeroImage(pendingHeroImage);
+      localStorage.setItem('tenzo_bet_hero_image', pendingHeroImage);
+      setPendingHeroImage(null);
+    }
+  };
+
+  const handleCancelHeroImage = () => {
+    setPendingHeroImage(null);
   };
 
   // Find last deposit and last withdrawal
@@ -145,7 +218,7 @@ export default function LobbyTab({
       >
         {/* Background Cover Image */}
         <img
-          src={heroImage || undefined}
+          src={pendingHeroImage || heroImage || undefined}
           alt="Hero Banner"
           className="absolute inset-0 w-full h-full object-cover transition-all duration-700 ease-out group-hover/hero:scale-105"
           referrerPolicy="no-referrer"
@@ -161,6 +234,35 @@ export default function LobbyTab({
             onChange={handleImageUpload}
           />
         </label>
+
+        {/* Approval Overlay for Hero banner */}
+        {pendingHeroImage && (
+          <div className="absolute inset-0 bg-black/75 backdrop-blur-sm z-30 flex flex-col items-center justify-center gap-3" onClick={(e) => e.stopPropagation()}>
+            <span className="text-xs font-bold text-[#39FF14] uppercase tracking-widest font-sans filter drop-shadow-[0_0_4px_rgba(57,255,20,0.4)]">Approve New Hero Banner?</span>
+            <div className="flex gap-2.5">
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  playClick();
+                  handleConfirmHeroImage();
+                }}
+                className="px-4 py-1.5 bg-[#39FF14] hover:bg-[#32ff5a] text-black font-sans font-black text-[11px] uppercase rounded-full shadow-[0_0_15px_rgba(57,255,20,0.4)] transition-all cursor-pointer"
+              >
+                Confirm Upload
+              </button>
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  playClick();
+                  handleCancelHeroImage();
+                }}
+                className="px-4 py-1.5 bg-white/10 hover:bg-white/20 text-white font-sans font-bold text-[11px] uppercase rounded-full border border-white/10 transition-all cursor-pointer"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* PREMIUM "TRUST & FEATURES" SECTION */}
@@ -344,9 +446,9 @@ export default function LobbyTab({
 
         {/* View 1: Classic casino games grid */}
         {lobbySubView === 'all_games' && (
-          /* Game card grid: Equal spacing (20px), responsive 2-column mobile layout */
-          <div className="grid grid-cols-2 min-[480px]:grid-cols-3 gap-5 py-1.5 animate-fadeIn">
-              {filteredGames.map((game) => {
+          /* Game card grid: Styled exactly like standard professional layout (e.g. Khelo24Match) with 2-column mobile grid and premium landscape cards */
+          <div className="grid grid-cols-2 min-[480px]:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5 py-1.5 animate-fadeIn">
+              {filteredGames.map((game, idx) => {
                 // Get premium badge mappings
                 const getGameBadge = (id: string, name: string) => {
                   const lowerId = id.toLowerCase();
@@ -377,6 +479,10 @@ export default function LobbyTab({
 
                 const badge = getGameBadge(game.id, game.name);
 
+                // Alternating banner labels to make it look active/dynamic like the screenshot
+                const hasPromo = idx % 2 === 0 || game.isHot;
+                const hasNew = idx % 3 === 2 && !hasPromo;
+
                 return (
                   <div
                     key={game.id}
@@ -385,48 +491,59 @@ export default function LobbyTab({
                       onSelectGame(game);
                     }}
                     onMouseEnter={() => playHover()}
-                    className="group relative aspect-[3/4.1] bg-[#07112A] rounded-[20px] overflow-hidden border border-white/5 hover:border-[#39FF14]/30 shadow-[0_8px_24px_rgba(0,0,0,0.5)] hover:shadow-[0_0_20px_rgba(57,255,20,0.2)] transition-all duration-300 cursor-pointer select-none transform-gpu hover:-translate-y-1.5"
+                    className="group relative aspect-[4/3] bg-[#07112A] rounded-xl overflow-hidden border border-white/5 hover:border-[#39FF14]/30 shadow-[0_6px_16px_rgba(0,0,0,0.6)] hover:shadow-[0_0_15px_rgba(57,255,20,0.25)] transition-all duration-300 cursor-pointer select-none transform-gpu hover:-translate-y-1"
                   >
                     {/* Game Full Cover Artwork */}
                     <img
                       src={game.image || undefined}
                       alt={game.name}
                       referrerPolicy="no-referrer"
-                      className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+                      className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                     />
 
                     {/* Dark gradient overlay for extreme text readability and depth */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#040B1D] via-[#040B1D]/25 via-50% to-black/25 transition-all duration-300 group-hover:via-[#040B1D]/45" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black via-black/35 to-transparent transition-all duration-300 group-hover:via-black/55" />
 
-                    {/* Premium Floating Badge (Top-Left) */}
-                    <div className="absolute top-2.5 left-2.5 z-10 flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/55 backdrop-blur-md border border-white/10 shadow-[0_4px_12px_rgba(0,0,0,0.3)]">
-                      <span className={`${badge.color} text-[10px] leading-none`}>{badge.icon}</span>
-                      <span className="text-white text-[8.5px] font-black uppercase tracking-widest font-sans">{badge.text}</span>
+                    {/* Red stylized "S" icon at top-left to mirror standard provider badges from the screenshot */}
+                    <div className="absolute top-2 left-2 z-10 flex items-center justify-center w-5 h-5 rounded bg-black/40 backdrop-blur-md border border-white/10">
+                      <span className="text-rose-500 text-[10px] font-black font-sans leading-none">S</span>
                     </div>
 
-                    {/* Premium Hover Overlay: Reveals a glowing glass-morphic circle with Play icon */}
-                    <div className="absolute inset-0 bg-black/25 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20 flex items-center justify-center backdrop-blur-[1px]">
-                      <div className="w-11 h-11 rounded-full bg-gradient-to-tr from-[#00C853] to-[#39FF14] text-black flex items-center justify-center shadow-[0_0_20px_rgba(57,255,20,0.65)] transform scale-75 group-hover:scale-100 transition-transform duration-300 ease-out">
-                        <Play className="w-4 h-4 fill-current ml-0.5 text-black" />
+                    {/* Category floating identifier (Small and neat next to brand mark) */}
+                    <div className="absolute top-2 left-8 z-10 flex items-center gap-1 px-1.5 py-0.5 rounded bg-black/50 backdrop-blur-md border border-white/5">
+                      <span className="text-white text-[7.5px] font-bold uppercase tracking-widest font-sans">{badge.text}</span>
+                    </div>
+
+                    {/* Premium Hover Overlay: Reveals dark blur with centered Play icon and "PLAY REAL" text */}
+                    <div className="absolute inset-0 bg-black/70 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20 flex flex-col items-center justify-center backdrop-blur-sm gap-1">
+                      <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-[#00C853] to-[#39FF14] text-black flex items-center justify-center shadow-[0_0_12px_rgba(57,255,20,0.5)] transform scale-75 group-hover:scale-100 transition-transform duration-300 ease-out">
+                        <Play className="w-3.5 h-3.5 fill-current ml-0.5 text-black" />
                       </div>
+                      <span className="text-white font-sans font-black text-[9px] tracking-widest uppercase">
+                        PLAY REAL
+                      </span>
                     </div>
 
-                    {/* Minimalist Bottom Bar anchoring game detail */}
-                    <div className="absolute bottom-0 inset-x-0 pt-10 pb-3 px-3 flex items-end justify-between z-10 bg-gradient-to-t from-[#040B1D] via-[#040B1D]/85 to-transparent">
-                      <div className="flex flex-col gap-0.5 truncate pr-1">
-                        <span className="font-sans font-black text-[11px] min-[375px]:text-[11.5px] tracking-wide text-white uppercase truncate drop-shadow-[0_1.5px_2px_rgba(0,0,0,0.95)]">
+                    {/* Minimalist Bottom Bar anchoring game details */}
+                    <div className="absolute bottom-2 left-2.5 right-2.5 z-10 flex items-end justify-between">
+                      <div className="flex flex-col truncate pr-2">
+                        <span className="font-sans font-bold text-[10.5px] min-[375px]:text-[11.5px] tracking-wide text-white truncate drop-shadow-[0_1px_1.5px_rgba(0,0,0,0.95)]">
                           {game.name}
                         </span>
-                        <span className="font-mono text-[7px] text-[#39FF14]/90 tracking-widest uppercase font-extrabold drop-shadow-[0_1px_1.5px_rgba(0,0,0,0.95)]">
-                          LIVE PLAY
-                        </span>
-                      </div>
-                      
-                      {/* Integrated tiny sleek play trigger badge */}
-                      <div className="w-6 h-6 rounded-full bg-white/10 border border-white/10 text-white flex items-center justify-center shrink-0 group-hover:bg-[#39FF14] group-hover:text-black group-hover:border-transparent group-hover:shadow-[0_0_12px_rgba(57,255,20,0.45)] transition-all duration-300 transform-gpu group-hover:scale-105">
-                        <Play className="w-2 h-2 fill-current ml-[1px]" />
                       </div>
                     </div>
+
+                    {/* Purple/Pink PROMO / NEW ribbon at bottom right matching the screenshot */}
+                    {hasPromo && (
+                      <div className="absolute bottom-2 right-2.5 z-10 px-1.5 py-0.5 rounded-sm bg-gradient-to-r from-fuchsia-600 to-pink-500 shadow-[0_2px_6px_rgba(219,39,119,0.4)]">
+                        <span className="text-white text-[7px] font-black tracking-wider font-sans uppercase">PROMO</span>
+                      </div>
+                    )}
+                    {hasNew && (
+                      <div className="absolute bottom-2 right-2.5 z-10 px-1.5 py-0.5 rounded-sm bg-gradient-to-r from-emerald-600 to-teal-500 shadow-[0_2px_6px_rgba(13,148,136,0.4)]">
+                        <span className="text-white text-[7px] font-black tracking-wider font-sans uppercase">HOT</span>
+                      </div>
+                    )}
                   </div>
                 );
               })}

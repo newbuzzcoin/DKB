@@ -9,23 +9,31 @@ interface LoginGateProps {
 const PRESET_AVATARS = [
   {
     id: 'lady-vip',
-    url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=150',
-    label: 'Cyber Jade'
+    url: '',
+    label: 'Cyber Jade',
+    initials: 'CJ',
+    color: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'
   },
   {
     id: 'agent',
-    url: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=150',
-    label: 'High Roller'
+    url: '',
+    label: 'High Roller',
+    initials: 'HR',
+    color: 'bg-indigo-500/20 text-indigo-400 border-indigo-500/30'
   },
   {
     id: 'boss',
-    url: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=150',
-    label: 'Lucky Boss'
+    url: '',
+    label: 'Lucky Boss',
+    initials: 'LB',
+    color: 'bg-rose-500/20 text-rose-400 border-rose-500/30'
   },
   {
     id: 'vip-gent',
-    url: 'https://images.unsplash.com/photo-1489980508314-941910ded1f4?auto=format&fit=crop&q=80&w=150',
-    label: 'Sovereign Gold'
+    url: '',
+    label: 'Sovereign Gold',
+    initials: 'SG',
+    color: 'bg-amber-500/20 text-amber-400 border-amber-500/30'
   }
 ];
 
@@ -250,11 +258,13 @@ export default function LoginGate({ onLogin }: LoginGateProps) {
                         type="button"
                         key={av.id}
                         onClick={() => setSelectedAvatarIdx(idx)}
-                        className={`relative rounded-xl overflow-hidden border-2 p-0.5 transition-all cursor-pointer ${
-                          isSelected ? 'border-[#FF2E2E] scale-105 shadow-md shadow-[#FF2E2E]/20' : 'border-white/5 grayscale hover:grayscale-0'
+                        className={`relative rounded-xl overflow-hidden border-2 p-0.5 transition-all cursor-pointer h-10 flex items-center justify-center ${
+                          isSelected ? 'border-[#FF2E2E] scale-105 shadow-md shadow-[#FF2E2E]/20' : 'border-white/5 hover:border-white/20'
                         }`}
                       >
-                        <img src={av.url || undefined} alt={av.label} className="w-full h-8 object-cover rounded-lg" />
+                        <div className={`w-full h-full flex items-center justify-center rounded-lg font-mono font-bold text-[10px] uppercase ${av.color}`}>
+                          {av.initials}
+                        </div>
                       </button>
                     );
                   })}

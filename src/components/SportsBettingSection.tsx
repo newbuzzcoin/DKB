@@ -653,12 +653,8 @@ export default function SportsBettingSection({
                   {/* Photo with pinkish/gradient ring and pencil edit marker */}
                   <div className="relative">
                     <div className="w-18 h-18 rounded-full p-[3px] bg-gradient-to-tr from-[#FF5E89] via-[#8923FF]/30 to-[#00C853]">
-                      <div className="w-full h-full rounded-full border-2 border-white overflow-hidden bg-zinc-50">
-                        <img 
-                          src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=150" 
-                          alt="Profile picture"
-                          className="w-full h-full object-cover" 
-                        />
+                      <div className="w-full h-full rounded-full border-2 border-white overflow-hidden bg-zinc-800 flex items-center justify-center text-zinc-400 font-mono font-bold text-lg">
+                        {user.username ? user.username.charAt(0).toUpperCase() : "U"}
                       </div>
                     </div>
                     {/* Tiny Pencil edit badge button */}
@@ -1708,12 +1704,8 @@ export default function SportsBettingSection({
               }`}
             >
               {item.isAvatar ? (
-                <div className={`w-5 h-5 rounded-full overflow-hidden border transition-transform ${isSelected ? 'border-[#00C853] scale-105' : 'border-[#EDEDED] opacity-70 group-hover:scale-102'}`}>
-                  <img 
-                    src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=150" 
-                    alt="Profile" 
-                    className="w-full h-full object-cover"
-                  />
+                <div className={`w-5 h-5 rounded-full flex items-center justify-center border transition-transform bg-zinc-800 text-zinc-400 font-mono font-bold text-[9px] ${isSelected ? 'border-[#00C853] scale-105' : 'border-[#EDEDED] opacity-70 group-hover:scale-102'}`}>
+                  {user.username ? user.username.charAt(0).toUpperCase() : "U"}
                 </div>
               ) : (
                 <span className={`text-[15px] filter transition-transform ${isSelected ? 'scale-105' : 'opacity-70'}`}>

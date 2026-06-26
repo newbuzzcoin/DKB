@@ -83,6 +83,54 @@ export default function AdminDashboard({ onClose }: AdminDashboardProps) {
   const [uploadingHero, setUploadingHero] = useState<boolean>(false);
   const [uploadFeedback, setUploadFeedback] = useState<string>("");
 
+  // Pending upload states for custom approval confirmation
+  const [pendingHeroBannerFile, setPendingHeroBannerFile] = useState<File | null>(null);
+  const [pendingHeroBannerPreview, setPendingHeroBannerPreview] = useState<string | null>(null);
+
+  const [pendingCustomizerHeroFile, setPendingCustomizerHeroFile] = useState<File | null>(null);
+  const [pendingCustomizerHeroPreview, setPendingCustomizerHeroPreview] = useState<string | null>(null);
+
+  const [pendingGameIconFile, setPendingGameIconFile] = useState<File | null>(null);
+  const [pendingGameIconPreview, setPendingGameIconPreview] = useState<string | null>(null);
+  const [pendingGameIconId, setPendingGameIconId] = useState<string | null>(null);
+
+  const handleSelectHeroBannerFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setPendingHeroBannerFile(file);
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setPendingHeroBannerPreview(reader.result as string);
+    };
+    reader.readAsDataURL(file);
+    setUploadFeedback("Image selected. Click 'Confirm Upload' below to approve.");
+  };
+
+  const handleSelectCustomizerHeroFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setPendingCustomizerHeroFile(file);
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setPendingCustomizerHeroPreview(reader.result as string);
+    };
+    reader.readAsDataURL(file);
+    setAssetFeedback("Hero poster selected. Click 'Confirm Upload' below to approve.");
+  };
+
+  const handleSelectGameIconFile = (e: React.ChangeEvent<HTMLInputElement>, gameId: string) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setPendingGameIconFile(file);
+    setPendingGameIconId(gameId);
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setPendingGameIconPreview(reader.result as string);
+    };
+    reader.readAsDataURL(file);
+    setAssetFeedback(`Custom icon for ${gameId} selected. Click 'Confirm Upload' to approve.`);
+  };
+
   // 2FA mock security status
   const [twoFactorEnabled, setTwoFactorEnabled] = useState<boolean>(true);
   const [sessionTimeoutTime, setSessionTimeoutTime] = useState<number>(360); // countdown
@@ -419,24 +467,32 @@ export default function AdminDashboard({ onClose }: AdminDashboardProps) {
       img.src = base64Str;
       img.onload = () => {
         try {
-          const canvas = document.createElement("canvas");
-          let width = img.width;
-          let height = img.height;
+          // Set initial constraints: game icons are tiny (max 256px), hero banners are standard (max 800px)
+          let maxDim = assetType === "game_icon" ? 256 : 800;
+          let quality = 0.6; // Start with high-efficiency quality to save massive bandwidth
+          const isPng = base64Str.startsWith("data:image/png");
+          let format = (assetType === "game_icon" && isPng) ? "image/png" : "image/jpeg";
 
-          // Limit dimensions: game icons are small (e.g. max 512px), hero is standard high-impact (max 1200px)
-          const maxDim = assetType === "game_icon" ? 512 : 1200;
-          if (width > maxDim || height > maxDim) {
-            if (width > height) {
-              height = Math.round((height * maxDim) / width);
-              width = maxDim;
-            } else {
-              width = Math.round((width * maxDim) / height);
-              height = maxDim;
+          const resize = (dim: number) => {
+            let w = img.width;
+            let h = img.height;
+            if (w > dim || h > dim) {
+              if (w > h) {
+                h = Math.round((h * dim) / w);
+                w = dim;
+              } else {
+                w = Math.round((w * dim) / h);
+                h = dim;
+              }
             }
-          }
+            return { w, h };
+          };
 
-          canvas.width = width;
-          canvas.height = height;
+          let { w, h } = resize(maxDim);
+
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
 
           const ctx = canvas.getContext("2d");
           if (!ctx) {
@@ -444,15 +500,31 @@ export default function AdminDashboard({ onClose }: AdminDashboardProps) {
             return;
           }
 
-          ctx.drawImage(img, 0, 0, width, height);
+          ctx.drawImage(img, 0, 0, w, h);
+          let compressed = canvas.toDataURL(format, format === "image/jpeg" ? quality : undefined);
 
-          // If PNG and a game icon, keep as PNG to preserve transparent areas. Else use JPEG for best compression.
-          const isPng = base64Str.startsWith("data:image/png");
-          const format = (assetType === "game_icon" && isPng) ? "image/png" : "image/jpeg";
-          const quality = format === "image/jpeg" ? 0.75 : undefined;
+          // Safe-net guard: recursively optimize/downscale if file size is still over ~450KB (600,000 characters)
+          // to guarantee it never exceeds Firestore document sizes or times out the connection.
+          let attempts = 0;
+          while (compressed.length > 600000 && attempts < 5) {
+            attempts++;
+            maxDim = Math.round(maxDim * 0.75);
+            quality = Math.max(0.25, quality - 0.1);
 
-          const compressed = canvas.toDataURL(format, quality);
-          console.log(`[Image Compressor] Original: ${base64Str.length} chars, Compressed: ${compressed.length} chars. Dimensions: ${width}x${height}`);
+            // Force lossy compression (JPEG) if PNG size is too large
+            if (format === "image/png") {
+              format = "image/jpeg";
+            }
+
+            const { w: nextW, h: nextH } = resize(maxDim);
+            canvas.width = nextW;
+            canvas.height = nextH;
+            ctx.clearRect(0, 0, nextW, nextH);
+            ctx.drawImage(img, 0, 0, nextW, nextH);
+            compressed = canvas.toDataURL(format, quality);
+          }
+
+          console.log(`[Image Compressor] Original: ${base64Str.length} chars, Compressed: ${compressed.length} chars (after ${attempts} additional optimization passes). Dimensions: ${canvas.width}x${canvas.height}`);
           resolve(compressed);
         } catch (e) {
           console.error("[Image Compressor] Error resizing image:", e);
@@ -475,12 +547,6 @@ export default function AdminDashboard({ onClose }: AdminDashboardProps) {
       return;
     }
 
-    // Limit to 8MB original
-    if (file.size > 8 * 1024 * 1024) {
-      alert("Image exceeds 8MB size limit. Please upload a web-optimized asset.");
-      return;
-    }
-
     setUploadingAsset(true);
     setAssetFeedback("Pre-processing image stream...");
     playClick();
@@ -500,7 +566,7 @@ export default function AdminDashboard({ onClose }: AdminDashboardProps) {
             base64Image,
             assetType,
             gameId,
-            adminName: adminUser.username
+            adminName: adminUser?.username || "Admin"
           })
         });
         const data = await res.json();
@@ -509,6 +575,16 @@ export default function AdminDashboard({ onClose }: AdminDashboardProps) {
           playWin();
           setAssetFeedback("Asset uploaded and active successfully!");
           setTimeout(() => setAssetFeedback(""), 4000);
+
+          // Clear corresponding pending states
+          if (assetType === "hero") {
+            setPendingCustomizerHeroFile(null);
+            setPendingCustomizerHeroPreview(null);
+          } else if (assetType === "game_icon") {
+            setPendingGameIconFile(null);
+            setPendingGameIconPreview(null);
+            setPendingGameIconId(null);
+          }
         } else {
           setAssetFeedback("Upload rejected: " + (data.message || "Unknown error"));
         }
@@ -522,18 +598,9 @@ export default function AdminDashboard({ onClose }: AdminDashboardProps) {
   };
 
   // Convert image file to base64 and upload to server static uploads
-  const handleUploadHeroBannerFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
+  const uploadHeroBanner = async (file: File) => {
     if (!hasAccess("Super Admin")) {
       alert("Access Denied: Image asset registration is reserved for Super Administrators.");
-      return;
-    }
-
-    // Limit to 5MB original
-    if (file.size > 5 * 1024 * 1024) {
-      alert("Image exceeds 5MB size limit. Please upload a web-optimized asset.");
       return;
     }
 
@@ -554,7 +621,7 @@ export default function AdminDashboard({ onClose }: AdminDashboardProps) {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             base64Image,
-            adminName: adminUser.username
+            adminName: adminUser?.username || "Admin"
           })
         });
         const data = await res.json();
@@ -564,6 +631,10 @@ export default function AdminDashboard({ onClose }: AdminDashboardProps) {
           playWin();
           setUploadFeedback("Asset uploaded and active successfully!");
           setTimeout(() => setUploadFeedback(""), 4000);
+
+          // Clear pending state
+          setPendingHeroBannerFile(null);
+          setPendingHeroBannerPreview(null);
         } else {
           setUploadFeedback("Upload rejected: " + (data.message || "Unknown error"));
         }
@@ -1577,20 +1648,78 @@ export default function AdminDashboard({ onClose }: AdminDashboardProps) {
                     {/* 1. Live Binary File Upload Section */}
                     <div className="space-y-2 pt-1 border-t border-white/5">
                       <label className="text-[8.5px] uppercase font-mono font-bold tracking-widest text-[#39FF14] block">Upload Poster File</label>
-                      <div className="relative group flex flex-col items-center justify-center border-2 border-dashed border-white/5 hover:border-[#39FF14]/40 rounded-xl p-4 bg-black/60 transition-colors">
-                        <input
-                          type="file"
-                          accept="image/*"
-                          onChange={handleUploadHeroBannerFile}
-                          disabled={uploadingHero}
-                          className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
-                        />
-                        <div className="text-center space-y-1">
-                          <span className="text-lg">🖼️</span>
-                          <span className="text-[10px] text-zinc-400 block font-sans font-bold">Drag & Drop or Click to Upload</span>
-                          <span className="text-[8px] text-zinc-650 block font-mono">Max size 5MB (JPG, PNG)</span>
+                      
+                      {pendingHeroBannerPreview ? (
+                        <div className="space-y-2 border border-[#39FF14]/30 rounded-xl p-3 bg-[#39FF14]/5">
+                          <div className="flex justify-between items-center">
+                            <span className="text-[8.5px] uppercase font-mono font-bold tracking-widest text-[#39FF14]">Pending Upload (Confirm Below)</span>
+                            <span className="text-[8px] font-mono text-zinc-500">{(pendingHeroBannerFile?.size ? pendingHeroBannerFile.size / 1024 / 1024 : 0).toFixed(2)} MB</span>
+                          </div>
+                          <div className="relative h-20 rounded-lg overflow-hidden border border-[#39FF14]/20 bg-zinc-900">
+                            <img
+                              src={pendingHeroBannerPreview}
+                              alt="Pending Upload"
+                              className="w-full h-full object-cover opacity-80"
+                            />
+                            <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+                              <span className="text-[9px] font-mono font-bold text-white uppercase bg-black/85 px-2.5 py-1 rounded border border-white/10">
+                                Pending Approval
+                              </span>
+                            </div>
+                          </div>
+                          <div className="flex gap-2">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (pendingHeroBannerFile) {
+                                  uploadHeroBanner(pendingHeroBannerFile);
+                                }
+                              }}
+                              disabled={uploadingHero}
+                              className="flex-1 py-2 px-3 bg-[#39FF14] hover:bg-[#39FF14]/90 disabled:bg-[#39FF14]/20 text-black font-mono font-black text-[10px] uppercase rounded-lg cursor-pointer flex items-center justify-center gap-1.5 transition-colors shadow-md shadow-[#39FF14]/5"
+                            >
+                              {uploadingHero ? (
+                                <>
+                                  <span className="w-2.5 h-2.5 border-2 border-black border-t-transparent rounded-full animate-spin" />
+                                  <span>Uploading...</span>
+                                </>
+                              ) : (
+                                "Confirm Upload"
+                              )}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setPendingHeroBannerFile(null);
+                                setPendingHeroBannerPreview(null);
+                                setUploadFeedback("");
+                              }}
+                              disabled={uploadingHero}
+                              className="py-2 px-3 bg-zinc-900 hover:bg-zinc-800 text-stone-400 font-mono text-[10px] uppercase rounded-lg border border-white/5 transition-colors cursor-pointer"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                          <div className="text-[8px] font-mono text-zinc-500 truncate leading-none pt-0.5">
+                            File: {pendingHeroBannerFile?.name}
+                          </div>
                         </div>
-                      </div>
+                      ) : (
+                        <div className="relative group flex flex-col items-center justify-center border-2 border-dashed border-white/5 hover:border-[#39FF14]/40 rounded-xl p-4 bg-black/60 transition-colors">
+                          <input
+                            type="file"
+                            accept="image/*"
+                            onChange={handleSelectHeroBannerFile}
+                            disabled={uploadingHero}
+                            className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+                          />
+                          <div className="text-center space-y-1">
+                            <span className="text-lg">🖼️</span>
+                            <span className="text-[10px] text-zinc-400 block font-sans font-bold">Drag & Drop or Click to Upload</span>
+                            <span className="text-[8px] text-zinc-650 block font-mono">Any size (compressed client-side)</span>
+                          </div>
+                        </div>
+                      )}
 
                       {uploadFeedback && (
                         <div className={`p-2 rounded-lg text-[9px] text-center font-bold ${
@@ -2121,34 +2250,81 @@ export default function AdminDashboard({ onClose }: AdminDashboardProps) {
                   <form onSubmit={handleSaveHeroSettings} className="space-y-4">
                     <div className="space-y-1.5">
                       <label className="text-[9px] uppercase font-mono font-bold tracking-widest text-zinc-400 block">Hero Background Poster</label>
-                      <div className="flex items-center gap-3">
-                        <div className="w-20 h-12 bg-zinc-900 rounded-lg border border-white/10 overflow-hidden shrink-0">
-                          {heroPosterUrlInput ? (
-                            <img src={heroPosterUrlInput || undefined} className="w-full h-full object-cover" />
-                          ) : (
-                            <div className="w-full h-full flex items-center justify-center text-[8px] text-zinc-650 font-mono">NO IMAGE</div>
-                          )}
+                      <div className="flex flex-col gap-3">
+                        <div className="flex items-center gap-3">
+                          <div className="w-20 h-12 bg-zinc-900 rounded-lg border border-white/10 overflow-hidden shrink-0">
+                            {heroPosterUrlInput ? (
+                              <img src={heroPosterUrlInput || undefined} className="w-full h-full object-cover" />
+                            ) : (
+                              <div className="w-full h-full flex items-center justify-center text-[8px] text-zinc-650 font-mono">NO IMAGE</div>
+                            )}
+                          </div>
+                          <div className="flex-1">
+                            <input
+                              type="file"
+                              accept="image/*"
+                              id="hero-file-upload"
+                              onChange={handleSelectCustomizerHeroFile}
+                              className="hidden"
+                            />
+                            <label
+                              htmlFor="hero-file-upload"
+                              className="p-2 px-3 bg-zinc-900 hover:bg-zinc-800 border border-white/10 rounded-lg text-white font-mono text-[9px] uppercase tracking-wider font-extrabold cursor-pointer inline-flex items-center gap-1.5 transition-colors"
+                            >
+                              <Upload className="w-3.5 h-3.5 text-sky-400" />
+                              <span>Select New Image</span>
+                            </label>
+                            <span className="text-[8px] text-zinc-600 block mt-1">Any size (compressed client-side)</span>
+                          </div>
                         </div>
-                        <div className="flex-1">
-                          <input
-                            type="file"
-                            accept="image/*"
-                            id="hero-file-upload"
-                            onChange={(e) => {
-                              const file = e.target.files?.[0];
-                              if (file) handleUploadAssetFile(file, "hero");
-                            }}
-                            className="hidden"
-                          />
-                          <label
-                            htmlFor="hero-file-upload"
-                            className="p-2 px-3 bg-zinc-900 hover:bg-zinc-800 border border-white/10 rounded-lg text-white font-mono text-[9px] uppercase tracking-wider font-extrabold cursor-pointer inline-flex items-center gap-1.5 transition-colors"
-                          >
-                            <Upload className="w-3.5 h-3.5 text-sky-400" />
-                            <span>Select New Image</span>
-                          </label>
-                          <span className="text-[8px] text-zinc-600 block mt-1">Recommended: 1200x400 JPG/PNG (Max 8MB)</span>
-                        </div>
+
+                        {pendingCustomizerHeroPreview && (
+                          <div className="p-3 bg-zinc-950 border border-sky-500/20 rounded-xl space-y-2">
+                            <div className="text-[9px] uppercase font-mono font-bold text-sky-400 flex items-center justify-between">
+                              <span>Pending Hero Image (Approval Required)</span>
+                              <span className="text-zinc-500 font-normal">{(pendingCustomizerHeroFile?.size ? pendingCustomizerHeroFile.size / 1024 / 1024 : 0).toFixed(2)} MB</span>
+                            </div>
+                            <div className="relative h-16 rounded-lg overflow-hidden border border-white/5 bg-zinc-900">
+                              <img src={pendingCustomizerHeroPreview} className="w-full h-full object-cover opacity-80" />
+                              <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
+                                <span className="text-[8px] font-mono uppercase bg-black/75 px-1.5 py-0.5 rounded border border-white/10 text-white">Pending Approval</span>
+                              </div>
+                            </div>
+                            <div className="flex gap-2">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (pendingCustomizerHeroFile) {
+                                    handleUploadAssetFile(pendingCustomizerHeroFile, "hero");
+                                  }
+                                }}
+                                disabled={uploadingAsset}
+                                className="flex-1 py-1.5 px-3 bg-sky-500 hover:bg-sky-450 disabled:bg-sky-500/20 text-white font-mono font-extrabold text-[10px] uppercase rounded-lg cursor-pointer flex items-center justify-center gap-1.5 transition-colors"
+                              >
+                                {uploadingAsset ? (
+                                  <>
+                                    <span className="w-2.5 h-2.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                                    <span>Uploading...</span>
+                                  </>
+                                ) : (
+                                  "Confirm Upload"
+                                )}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setPendingCustomizerHeroFile(null);
+                                  setPendingCustomizerHeroPreview(null);
+                                  setAssetFeedback("");
+                                }}
+                                disabled={uploadingAsset}
+                                className="py-1.5 px-3 bg-zinc-900 hover:bg-zinc-800 text-stone-400 font-mono text-[10px] uppercase rounded-lg border border-white/5 transition-colors cursor-pointer"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          </div>
+                        )}
                       </div>
                     </div>
 
@@ -2239,19 +2415,63 @@ export default function AdminDashboard({ onClose }: AdminDashboardProps) {
                                   type="file"
                                   accept="image/*"
                                   id="game-icon-upload"
-                                  onChange={(e) => {
-                                    const file = e.target.files?.[0];
-                                    if (file) handleUploadAssetFile(file, "game_icon", gameObj.id);
-                                  }}
+                                  onChange={(e) => handleSelectGameIconFile(e, gameObj.id)}
                                   className="hidden"
                                 />
-                                <label
-                                  htmlFor="game-icon-upload"
-                                  className="p-3 bg-zinc-900 hover:bg-zinc-800 border border-dashed border-white/10 rounded-xl text-stone-300 font-mono text-[9px] uppercase tracking-wider font-extrabold cursor-pointer text-center flex flex-col items-center justify-center gap-1.5 transition-colors h-28"
-                                >
-                                  <Upload className="w-5 h-5 text-rose-500 animate-bounce" />
-                                  <span>Drag &amp; Drop or Browse</span>
-                                </label>
+                                
+                                {pendingGameIconFile && pendingGameIconId === gameObj.id ? (
+                                  <div className="p-3 bg-zinc-950 border border-rose-500/20 rounded-xl space-y-2 h-28 flex flex-col justify-between">
+                                    <div className="flex justify-between items-center text-[8.5px] font-mono text-rose-400 font-bold uppercase">
+                                      <span>Pending Icon Approval</span>
+                                      <span className="text-zinc-500 font-normal">{(pendingGameIconFile.size / 1024 / 1024).toFixed(2)} MB</span>
+                                    </div>
+                                    <div className="flex gap-2">
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          if (pendingGameIconFile) {
+                                            handleUploadAssetFile(pendingGameIconFile, "game_icon", gameObj.id);
+                                          }
+                                        }}
+                                        disabled={uploadingAsset}
+                                        className="flex-1 py-1.5 px-3 bg-rose-650 hover:bg-rose-600 disabled:bg-rose-650/20 text-white font-mono font-extrabold text-[10px] uppercase rounded-lg cursor-pointer flex items-center justify-center gap-1 transition-colors"
+                                      >
+                                        {uploadingAsset ? (
+                                          <>
+                                            <span className="w-2.5 h-2.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                                            <span>Uploading...</span>
+                                          </>
+                                        ) : (
+                                          "Confirm Upload"
+                                        )}
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setPendingGameIconFile(null);
+                                          setPendingGameIconPreview(null);
+                                          setPendingGameIconId(null);
+                                          setAssetFeedback("");
+                                        }}
+                                        disabled={uploadingAsset}
+                                        className="py-1.5 px-3 bg-zinc-900 hover:bg-zinc-800 text-stone-400 font-mono text-[10px] uppercase rounded-lg border border-white/5 transition-colors cursor-pointer"
+                                      >
+                                        Cancel
+                                      </button>
+                                    </div>
+                                    <div className="text-[8px] font-mono text-zinc-500 truncate leading-none">
+                                      File: {pendingGameIconFile.name}
+                                    </div>
+                                  </div>
+                                ) : (
+                                  <label
+                                    htmlFor="game-icon-upload"
+                                    className="p-3 bg-zinc-900 hover:bg-zinc-800 border border-dashed border-white/10 rounded-xl text-stone-300 font-mono text-[9px] uppercase tracking-wider font-extrabold cursor-pointer text-center flex flex-col items-center justify-center gap-1.5 transition-colors h-28"
+                                  >
+                                    <Upload className="w-5 h-5 text-rose-500 animate-bounce" />
+                                    <span>Drag &amp; Drop or Browse</span>
+                                  </label>
+                                )}
                               </div>
                             </div>
 

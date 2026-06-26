@@ -63,13 +63,14 @@ const getGameCoverData = (gameId: string, gameName: string, customImage?: string
 } => {
   const normalizedId = (gameId || '').toLowerCase();
   const normalizedName = (gameName || '').toLowerCase();
+  const fallbackImg = customImage || '';
 
   // Aviator
   if (normalizedId.includes('aviator') || normalizedName.includes('aviator')) {
     return {
       title: 'AVIATOR',
       subtitle: 'RED FIGHTER JET',
-      image: customImage || '/src/assets/images/aviator_premium_cover_1782212437610.jpg',
+      image: fallbackImg,
       glowColor: '#FF3333',
       glowShadow: 'rgba(255, 51, 51, 0.6)',
       accentClass: 'text-[#FF3333]',
@@ -81,7 +82,7 @@ const getGameCoverData = (gameId: string, gameName: string, customImage?: string
     return {
       title: 'MINES OUTPOST',
       subtitle: 'GLOWING DIAMOND MINE',
-      image: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&q=80&w=600',
+      image: fallbackImg,
       glowColor: '#39FF14',
       glowShadow: 'rgba(57, 255, 20, 0.6)',
       accentClass: 'text-[#39FF14]',
@@ -93,7 +94,7 @@ const getGameCoverData = (gameId: string, gameName: string, customImage?: string
     return {
       title: 'PLINKO STRIKE',
       subtitle: 'NEON PLINKO BOARD',
-      image: 'https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?auto=format&fit=crop&q=80&w=600',
+      image: fallbackImg,
       glowColor: '#FF007F',
       glowShadow: 'rgba(255, 0, 127, 0.6)',
       accentClass: 'text-[#FF007F]',
@@ -105,7 +106,7 @@ const getGameCoverData = (gameId: string, gameName: string, customImage?: string
     return {
       title: 'CRASH ENGINE',
       subtitle: 'SPACE ROCKET LAUNCH',
-      image: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&q=80&w=600',
+      image: fallbackImg,
       glowColor: '#FF6200',
       glowShadow: 'rgba(255, 98, 0, 0.6)',
       accentClass: 'text-[#FF6200]',
@@ -117,7 +118,7 @@ const getGameCoverData = (gameId: string, gameName: string, customImage?: string
     return {
       title: 'DRAGON TIGER',
       subtitle: 'NEON COMBAT DUEL',
-      image: 'https://images.unsplash.com/photo-1605721911519-3dfeb3be25e7?auto=format&fit=crop&q=80&w=600',
+      image: fallbackImg,
       glowColor: '#FFB300',
       glowShadow: 'rgba(255, 179, 0, 0.6)',
       accentClass: 'text-[#FFB300]',
@@ -129,7 +130,7 @@ const getGameCoverData = (gameId: string, gameName: string, customImage?: string
     return {
       title: 'LUCKY JET',
       subtitle: 'JET SPEED TRAILS',
-      image: 'https://images.unsplash.com/photo-1544376798-89aa6b82c6cd?auto=format&fit=crop&q=80&w=600',
+      image: fallbackImg,
       glowColor: '#00E5FF',
       glowShadow: 'rgba(0, 229, 255, 0.6)',
       accentClass: 'text-[#00E5FF]',
@@ -141,7 +142,7 @@ const getGameCoverData = (gameId: string, gameName: string, customImage?: string
     return {
       title: 'LUCKY DICE',
       subtitle: 'LUXURY GLOWING DICE',
-      image: 'https://images.unsplash.com/photo-1595152230535-09795390c397?auto=format&fit=crop&q=80&w=600',
+      image: fallbackImg,
       glowColor: '#FF3F3F',
       glowShadow: 'rgba(255, 63, 63, 0.6)',
       accentClass: 'text-[#FF3F3F]',
@@ -153,7 +154,7 @@ const getGameCoverData = (gameId: string, gameName: string, customImage?: string
     return {
       title: 'NEON ROULETTE',
       subtitle: 'PREMIUM CASINO WHEEL',
-      image: 'https://images.unsplash.com/photo-1511193311914-0346f16efe90?auto=format&fit=crop&q=80&w=600',
+      image: fallbackImg,
       glowColor: '#E040FB',
       glowShadow: 'rgba(224, 64, 251, 0.6)',
       accentClass: 'text-[#E040FB]',
@@ -165,7 +166,7 @@ const getGameCoverData = (gameId: string, gameName: string, customImage?: string
     return {
       title: 'ROYAL POKER',
       subtitle: 'PREMIUM CHIPS & CARDS',
-      image: 'https://images.unsplash.com/photo-1606167668584-78701c57f13d?auto=format&fit=crop&q=80&w=600',
+      image: fallbackImg,
       glowColor: '#9C27B0',
       glowShadow: 'rgba(156, 39, 176, 0.6)',
       accentClass: 'text-[#9C27B0]',
@@ -177,7 +178,7 @@ const getGameCoverData = (gameId: string, gameName: string, customImage?: string
     return {
       title: 'TEEN PATTI',
       subtitle: 'ROYAL INDIAN CARDS',
-      image: 'https://images.unsplash.com/photo-1541562232579-512a21360020?auto=format&fit=crop&q=80&w=600',
+      image: fallbackImg,
       glowColor: '#FFD700',
       glowShadow: 'rgba(255, 215, 0, 0.6)',
       accentClass: 'text-[#FFD700]',
@@ -189,7 +190,7 @@ const getGameCoverData = (gameId: string, gameName: string, customImage?: string
     return {
       title: 'BLACKJACK VIP',
       subtitle: 'GOLD & BLACK SUITE',
-      image: 'https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&q=80&w=600',
+      image: fallbackImg,
       glowColor: '#3F51B5',
       glowShadow: 'rgba(63, 81, 181, 0.6)',
       accentClass: 'text-[#3F51B5]',
@@ -201,7 +202,7 @@ const getGameCoverData = (gameId: string, gameName: string, customImage?: string
     return {
       title: 'BACCARAT PLATINUM',
       subtitle: 'LUXURY CASINO TABLE',
-      image: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&q=80&w=600',
+      image: fallbackImg,
       glowColor: '#FF5722',
       glowShadow: 'rgba(255, 87, 34, 0.6)',
       accentClass: 'text-[#FF5722]',
@@ -213,7 +214,7 @@ const getGameCoverData = (gameId: string, gameName: string, customImage?: string
     return {
       title: (gameName || 'SLOTS').toUpperCase(),
       subtitle: 'PREMIUM SLOT MACHINE',
-      image: 'https://images.unsplash.com/photo-1596838132731-3301c3fd4317?auto=format&fit=crop&q=80&w=600',
+      image: fallbackImg,
       glowColor: '#39FF14',
       glowShadow: 'rgba(57, 255, 20, 0.6)',
       accentClass: 'text-[#39FF14]',
@@ -225,7 +226,7 @@ const getGameCoverData = (gameId: string, gameName: string, customImage?: string
     return {
       title: 'ANDAR BAHAR',
       subtitle: 'ELEGANT INDIAN CARDS',
-      image: 'https://images.unsplash.com/photo-1538137524007-21e48fa42f3f?auto=format&fit=crop&q=80&w=600',
+      image: fallbackImg,
       glowColor: '#E91E63',
       glowShadow: 'rgba(233, 30, 99, 0.6)',
       accentClass: 'text-[#E91E63]',
@@ -237,7 +238,7 @@ const getGameCoverData = (gameId: string, gameName: string, customImage?: string
     return {
       title: 'NEON FISHING',
       subtitle: 'NEON UNDERWATER WORLD',
-      image: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&q=80&w=600',
+      image: fallbackImg,
       glowColor: '#00E5FF',
       glowShadow: 'rgba(0, 229, 255, 0.6)',
       accentClass: 'text-[#00E5FF]',
@@ -249,7 +250,7 @@ const getGameCoverData = (gameId: string, gameName: string, customImage?: string
     return {
       title: 'FRUIT PARTY',
       subtitle: 'LUXURY GLOWING FRUITS',
-      image: 'https://images.unsplash.com/photo-1619546813926-a78fa6372cd2?auto=format&fit=crop&q=80&w=600',
+      image: fallbackImg,
       glowColor: '#8BC34A',
       glowShadow: 'rgba(139, 195, 74, 0.6)',
       accentClass: 'text-[#8BC34A]',
@@ -261,7 +262,7 @@ const getGameCoverData = (gameId: string, gameName: string, customImage?: string
     return {
       title: 'FORTUNE WHEEL 3D',
       subtitle: 'SPIN OF CYBERPUNK',
-      image: 'https://images.unsplash.com/photo-1518895949257-7621c3c786d7?auto=format&fit=crop&q=80&w=600',
+      image: fallbackImg,
       glowColor: '#39FF14',
       glowShadow: 'rgba(57, 255, 20, 0.6)',
       accentClass: 'text-[#39FF14]',
@@ -273,7 +274,7 @@ const getGameCoverData = (gameId: string, gameName: string, customImage?: string
   return {
     title: (gameName || 'PREMIUM GAME').toUpperCase(),
     subtitle: 'AAA CYBER LAUNCHER',
-    image: 'https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&q=80&w=600',
+    image: fallbackImg,
     glowColor: '#39FF14',
     glowShadow: 'rgba(57, 255, 20, 0.6)',
     accentClass: 'text-[#39FF14]',
@@ -300,44 +301,9 @@ export default function App() {
   const scrollTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const handleMainScroll = (e: any) => {
-    const scrollTop = e.currentTarget.scrollTop;
-    const lastScrollTop = lastScrollTopRef.current;
-    
-    // Always show both header and footer when at or near the very top of the page
-    if (scrollTop <= 15) {
-      setIsHeaderVisible(true);
-      setIsFooterVisible(true);
-      lastScrollTopRef.current = scrollTop;
-      return;
-    }
-
-    // Determine direction and minimize/show according to specs
-    if (scrollTop > lastScrollTop) {
-      // Scrolling DOWNWARDS:
-      // - The footer bar stays sticky.
-      setIsFooterVisible(true);
-      // - The header minimizes (hidden/minimized).
-      setIsHeaderVisible(false);
-    } else if (scrollTop < lastScrollTop) {
-      // Scrolling UPWARDS:
-      // - The footer minimizes (hidden/minimized).
-      setIsFooterVisible(false);
-      // - The header stays sticky (visible).
-      setIsHeaderVisible(true);
-    }
-
-    lastScrollTopRef.current = scrollTop;
-
-    // Detect when scrolling stops to restore the header/footer
-    if (scrollTimeoutRef.current) {
-      clearTimeout(scrollTimeoutRef.current);
-    }
-    scrollTimeoutRef.current = setTimeout(() => {
-      // "and appears as soon as scrolling is stop." -> Header appears when scroll stops.
-      setIsHeaderVisible(true);
-      // Also restore the footer when scroll stops
-      setIsFooterVisible(true);
-    }, 250);
+    // Keep header and footer always sticky and visible on scroll
+    setIsHeaderVisible(true);
+    setIsFooterVisible(true);
   };
 
   useEffect(() => {
@@ -369,7 +335,7 @@ export default function App() {
     }
     return {
       username: 'HighRoller777',
-      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=150',
+      avatar: '',
       vipLevel: 1,
       vipExp: 220,
       vipExpMax: 1000,
@@ -816,6 +782,7 @@ export default function App() {
   };
 
   const isSportsViewActive = activeTab === 'games' && gamesSubView === 'sports';
+  const hasFloatingHeader = !isSportsViewActive && !activePlayGame && !loadingGame && !showAdminDashboard;
 
   return (
     <div className={`min-h-screen ${isSportsViewActive ? 'pb-16 bg-[#FAFAFA] text-[#111111]' : 'pb-28 bg-[#040B1D] text-white'} flex flex-col items-center select-none transition-colors duration-300`}>
@@ -837,16 +804,15 @@ export default function App() {
           <>
             {/* 1. STICKY / FIXED VIP HEADER WITH NEW PREMIUM THEME */}
             {!isSportsViewActive && !activePlayGame && !loadingGame && !showAdminDashboard && (
-              <div className="flex-none w-full relative z-[9999]">
-                <motion.header
-                  initial={{ y: 0, opacity: 1 }}
-                  animate={{
-                    y: isHeaderVisible ? 0 : -72,
-                    opacity: isHeaderVisible ? 1 : 0
-                  }}
-                  transition={{ duration: 0.25, ease: "easeInOut" }}
-                  className="relative w-full h-16 bg-[#040B1D] px-4 flex items-center justify-between select-none border-b border-x border-white/[0.05] rounded-b-2xl shadow-[0_4px_16px_rgba(0,0,0,0.4)]"
-                >
+              <motion.header
+                initial={{ y: 0, opacity: 1 }}
+                animate={{
+                  y: isHeaderVisible ? 0 : -84,
+                  opacity: isHeaderVisible ? 1 : 0
+                }}
+                transition={{ duration: 0.25, ease: "easeInOut" }}
+                className="absolute top-3 left-3 right-3 z-[9999] h-16 bg-[#040B1D]/80 backdrop-blur-md px-4 flex items-center justify-between select-none border border-white/[0.08] rounded-2xl shadow-[0_12px_24px_rgba(0,0,0,0.55),_0_0_1px_rgba(255,255,255,0.15)]"
+              >
 
                 {/* Large TENZO BET logo */}
                 <div className="relative flex items-center gap-2 select-none cursor-pointer" onClick={() => setActiveTab('games')}>
@@ -956,14 +922,13 @@ export default function App() {
                   </motion.button>
                 </div>
               </motion.header>
-              {/* Permanent safe gap removed to align hero directly with header boundary */}
-            </div>
-          )}
+              /* Permanent safe gap removed to align hero directly with header boundary */
+            )}
 
         {/* 2. TAB VIEWS WRAPPER WITH MOTION TRANSITIONS */}
         <main 
           onScroll={handleMainScroll}
-          className={`flex-1 select-none relative z-10 overflow-y-auto w-full ${isSportsViewActive ? 'px-0 pt-0 pb-0' : `px-4 pt-3 ${activeTab === 'bank' ? 'pb-6' : 'pb-[110px]'}`}`}
+          className={`flex-1 select-none relative z-10 overflow-y-auto w-full ${isSportsViewActive ? 'px-0 pt-0 pb-0' : `px-4 ${hasFloatingHeader ? 'pt-[92px]' : 'pt-3'} ${activeTab === 'bank' ? 'pb-6' : 'pb-[110px]'}`}`}
         >
           <AnimatePresence mode="wait">
             <motion.div

@@ -1,31 +1,26 @@
-import { initializeApp, getApps, getApp, FirebaseApp } from "firebase/app";
-import { getFirestore, doc, setDoc, getDoc, Firestore, serverTimestamp } from "firebase/firestore";
+import { initializeApp, getApps, getApp } from "firebase-admin/app";
+import { getFirestore, Timestamp } from "firebase-admin/firestore";
 import firebaseConfig from "../../firebase-applet-config.json";
 
-// Safe initialization of Firebase Client SDK
-let app: FirebaseApp | null = null;
-let db: Firestore | null = null;
+// Safe initialization of Firebase Admin SDK
+let app: any = null;
+let db: any = null;
 
 if (firebaseConfig && firebaseConfig.projectId) {
   try {
     app = getApps().length === 0 ? initializeApp({
-      apiKey: firebaseConfig.apiKey,
-      authDomain: firebaseConfig.authDomain,
       projectId: firebaseConfig.projectId,
-      storageBucket: firebaseConfig.storageBucket,
-      messagingSenderId: firebaseConfig.messagingSenderId,
-      appId: firebaseConfig.appId,
     }) : getApp();
 
     // Initialize Firestore with the named database ID from config
     const databaseId = firebaseConfig.firestoreDatabaseId || "(default)";
     db = getFirestore(app, databaseId);
-    console.log(`[Firebase Client] Initialized successfully for project: ${firebaseConfig.projectId}, database: ${databaseId}`);
+    console.log(`[Firebase Admin] Initialized successfully for project: ${firebaseConfig.projectId}, database: ${databaseId}`);
   } catch (err) {
-    console.error("[Firebase Client] Error initializing client SDK:", err);
+    console.error("[Firebase Admin] Error initializing Admin SDK:", err);
   }
 } else {
-  console.warn("[Firebase Client] No configuration found in firebase-applet-config.json. Client SDK not initialized.");
+  console.warn("[Firebase Admin] No configuration found in firebase-applet-config.json. Admin SDK not initialized.");
 }
 
 /**
@@ -42,23 +37,23 @@ export async function uploadImageToFirebase(
   gameId?: string
 ): Promise<string | null> {
   if (!db) {
-    console.warn("[Firebase Client] Firestore not initialized, skipping save");
+    console.warn("[Firebase Admin] Firestore not initialized, skipping save");
     return null;
   }
 
   try {
-    const docRef = doc(db, "website_images", filename);
-    await setDoc(docRef, {
+    const docRef = db.collection("website_images").doc(filename);
+    await docRef.set({
       filename,
       base64Image,
       assetType,
       gameId: gameId || null,
-      uploadedAt: serverTimestamp(),
+      uploadedAt: Timestamp.now(),
     });
-    console.log(`[Firebase Client] Image successfully uploaded to Firestore: ${filename}`);
+    console.log(`[Firebase Admin] Image successfully uploaded to Firestore: ${filename}`);
     return `/api/images/${filename}`;
   } catch (err) {
-    console.error(`[Firebase Client] Failed to upload image ${filename}:`, err);
+    console.error(`[Firebase Admin] Failed to upload image ${filename}:`, err);
     return null;
   }
 }
@@ -70,21 +65,21 @@ export async function uploadImageToFirebase(
  */
 export async function retrieveImageFromFirebase(filename: string): Promise<string | null> {
   if (!db) {
-    console.warn("[Firebase Client] Firestore not initialized, skipping fetch");
+    console.warn("[Firebase Admin] Firestore not initialized, skipping fetch");
     return null;
   }
 
   try {
-    const docRef = doc(db, "website_images", filename);
-    const docSnap = await getDoc(docRef);
+    const docRef = db.collection("website_images").doc(filename);
+    const docSnap = await docRef.get();
 
-    if (docSnap.exists()) {
+    if (docSnap.exists) {
       const data = docSnap.data();
       return data?.base64Image || null;
     }
     return null;
   } catch (err) {
-    console.error(`[Firebase Client] Failed to retrieve image ${filename}:`, err);
+    console.error(`[Firebase Admin] Failed to retrieve image ${filename}:`, err);
     return null;
   }
 }

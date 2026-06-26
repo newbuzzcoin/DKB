@@ -7,6 +7,7 @@ import {
   RefreshCw, Key, Info, Ban, Star, Sparkle
 } from 'lucide-react';
 import { playClick, playHover, playWin, startAviatorMusic, stopAviatorMusic } from '../utils/audio';
+import CrossfireChicken from './CrossfireChicken';
 
 interface GameSimulationProps {
   game: Game;
@@ -2281,100 +2282,15 @@ export default function GameSimulation({ game, user, onUpdateUser, onClose, onAd
 
 
 
-        {/* 2. CHICKEN ROAD SCREEN */}
+        {/* 2. CHICKEN ROAD SCREEN (OVERHAULED WITH PREMIUM CROSSFIRE CHICKEN ENGINE) */}
         {game.id === 'chicken-road' && (
-          <div className="space-y-6">
-            <div className="bg-slate-950/60 rounded-xl p-4 border border-white/10">
-              <div className="flex justify-between items-center mb-3">
-                <div className="text-xs text-secondary-fixed flex items-center gap-1 font-mono">
-                  <Coins className="w-3.5 h-3.5 text-yellow-400" /> Mult: {chickenMultiplier.toFixed(2)}x
-                </div>
-                <div className="text-xs text-neutral-400 font-mono">
-                  Safe: {chickenCoinsFound}/13
-                </div>
-              </div>
-
-              {/* 4x4 interactive grid */}
-              <div className="grid grid-cols-4 gap-2.5">
-                {chickenGrid.length > 0 ? (
-                  chickenGrid.map((tile) => (
-                    <motion.button
-                      key={tile.id}
-                      onClick={() => handleTileClick(tile.id)}
-                      disabled={gameState !== 'playing' || tile.revealed}
-                      whileHover={{ scale: tile.revealed ? 1 : 1.08 }}
-                      whileTap={{ scale: 0.95 }}
-                      className={`h-11 rounded-lg border flex items-center justify-center transition-all ${
-                        tile.revealed
-                          ? tile.type === 'chicken'
-                            ? 'bg-[#071A3D]/80 border-[#39FF14] text-[#39FF14]'
-                            : 'bg-emerald-950/80 border-emerald-500 text-yellow-400'
-                          : 'bg-teal-900/60 hover:bg-teal-800/80 border-white/15'
-                      }`}
-                    >
-                      {tile.revealed ? (
-                        tile.type === 'chicken' ? (
-                          <span className="font-bold text-xs uppercase font-sans">🐔</span>
-                        ) : (
-                          <span className="font-bold text-sm text-glow-gold">🏆</span>
-                        )
-                      ) : (
-                        <span className="text-white/40 text-xs font-mono">?</span>
-                      )}
-                    </motion.button>
-                  ))
-                ) : (
-                  <div className="col-span-4 py-8 text-center text-white/40 text-xs">
-                    Configure wager and launch path!
-                  </div>
-                )}
-              </div>
-
-              {gameState === 'failed' && (
-                <div className="mt-4 text-center font-bold text-[#39FF14] uppercase tracking-wider text-sm animate-pulse">
-                  💥 Slapped by Angry Chicken! Bet lost!
-                </div>
-              )}
-              {gameState === 'cashed_out' && (
-                <div className="mt-4 text-center font-bold text-[#39FF14] uppercase tracking-wider text-sm">
-                  🎉 Rich Rewards! Cashed Out successfully!
-                </div>
-              )}
-            </div>
-
-            {/* Controls */}
-            <div className="space-y-4">
-              <div className="flex items-center justify-between gap-3 bg-[#071A3D]/40 p-3 rounded-lg border border-[#39FF14]/10 font-sans">
-                <span className="text-xs font-semibold text-neutral-300">Wager Amount</span>
-                <input 
-                  type="number" 
-                  value={betAmount} 
-                  onChange={(e) => setBetAmount(Math.max(10, parseInt(e.target.value) || 0))}
-                  disabled={gameState === 'playing'}
-                  className="bg-black/60 border border-white/10 rounded px-3 py-1 text-right text-yellow-300 font-mono w-28 text-sm focus:outline-none focus:border-yellow-400"
-                />
-              </div>
-
-              {gameState === 'playing' ? (
-                <button
-                  onClick={() => cashOutChickenRoad()}
-                  disabled={chickenCoinsFound === 0}
-                  className={`w-full py-3.5 text-center text-sm font-bold uppercase rounded-lg text-black ${
-                    chickenCoinsFound > 0 ? 'skeuo-btn-gold' : 'bg-neutral-600 border-none text-neutral-400 cursor-not-allowed'
-                  }`}
-                >
-                  CASH OUT ₹{Math.floor(betAmount * chickenMultiplier)}
-                </button>
-              ) : (
-                <button
-                  onClick={initChickenRoad}
-                  className="w-full py-3.5 text-center text-sm font-bold uppercase rounded-lg text-black skeuo-btn-green"
-                >
-                  START ROAD (WAGER)
-                </button>
-              )}
-            </div>
-          </div>
+          <CrossfireChicken
+            user={user}
+            onUpdateUser={onUpdateUser}
+            onAddTransaction={onAddTransaction}
+            onClose={onClose}
+            globalSettings={globalSettings}
+          />
         )}
 
 
